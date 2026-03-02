@@ -1,0 +1,46 @@
+############################
+# Python 通用忽略
+############################
+
+# Python 编译缓存
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+############################
+# 数据 / 模型 / 中间产物
+############################
+
+# MNIST 数据与下载文件
+dataset/*.gz
+dataset/*.pkl
+
+# 训练过程中生成的参数、模型
+saved_models/*.pkl
+saved_models/*.h5
+saved_models/*.ckpt
+saved_models/*.pth
+
+!saved_models/params.pkl
+
+
+############################
+# 编辑器 / 系统文件
+############################
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# macOS
+.DS_Store
+
+
+############################
+# 其他自定义
+############################
+test.py
