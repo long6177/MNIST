@@ -72,6 +72,8 @@ class SoftmaxWithLoss:
         # 分类问题, 经常使用交叉熵作为损失函数
         self.loss = cross_entropy_error(self.y, self.t)
 
+        return self.loss
+
     def backward(self, dout=1):
         """
         数学推导推导得 SoftmaxWithLoss的输入值梯度为:
@@ -205,3 +207,9 @@ class Pooling:
         # dx.shape: (N, C, H, W)
 
         return dx
+
+class Dropout:
+    pass
+
+class BatchNormalization:
+    pass

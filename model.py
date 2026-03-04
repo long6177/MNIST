@@ -1,6 +1,7 @@
 import numpy as np
 from collections import OrderedDict
 from layers import *
+import pickle
 
 class SimpleConvNet:
     """简单的ConvNet
@@ -12,10 +13,8 @@ class SimpleConvNet:
     input_size : 输入大小 (MNIST的情况下为1x28x28)
     hidden_size_list : 隐藏层的神经元数量的列表 (例如 [100, 100, 100])
     output_size : 输出大小 (MNIST的情况下为10)
-    activation : 'relu' or 'sigmoid'
+
     weight_init_std : 指定权重的标准差 (例如 0.01)
-        指定'relu'或'he'的情况下设定“He的初始值”
-        指定'sigmoid'或'xavier'的情况下设定“Xavier的初始值”
 
     池化层的stride在这里是恒定的, 不提供更改接口
     """
@@ -23,6 +22,8 @@ class SimpleConvNet:
     def __init__(self, input_dim=(1, 28, 28),
                  conv_param={'filter_num':30, 'filter_size':5,'pad':0, 'stride':1},
                  hidden_size=100, output_size=10, weight_init_std=0.01):
+        
+        self.weight_init_std = weight_init_std
         # 超参数
         filter_num = conv_param['filter_num']
         filter_size = conv_param['filter_size']
@@ -59,6 +60,17 @@ class SimpleConvNet:
         self.layers['Affine2'] = Affine(self.params['W3'], self.params['b3'])
 
         self.last_layer = SoftmaxWithLoss()
+    
+    def __init_weight(self, weight_init_std):
+        """
+        设定权重初始值
+        该方法在优化网络模型时需要用到
+
+        weight_init_std : 指定权重的标准差（e.g. 0.01）
+            指定'relu'或'he'的情况下设定“He的初始值”
+            指定'sigmoid'或'xavier'的情况下设定“Xavier的初始值”
+        """
+        pass
         
     def predict(self, x):
         for layer in self.layers.values():
@@ -66,19 +78,20 @@ class SimpleConvNet:
         
         return x
 
-    def _visualize_shape_change(self, x):
-        for key,layer in self.layers.items():
-            x = layer.forward(x)
-            print()
-        
-        return x
-    
     def loss(self, x, t):
+        """
+        计算损失函数值
 
+        在优化时, 可以加上权值衰减的功能
+        """
         y = self.predict(x)
+
         return self.last_layer.forward(y, t)
 
     def accuracy(self, x, t, batch_size=100):
+        """
+        计算batch个样本中分类正确的比率
+        """
         if t.ndim != 1 : t = np.argmax(t, axis=1) # one-hot => 索引形式
 
         acc = 0.0

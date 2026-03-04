@@ -45,15 +45,15 @@
 **shape流动表**
 | 层| 操作 | 输出 shape |
 | :---: |:--:| ------------------------- |
-| Input | 输入 | `(N, C, H, W) = (N, 1, 28, 28)`|
-| Conv1 | 卷积<br>(30个5x5卷积核)| `(N, FN, H_conv, W_conv) = (N, 30, 24, 24)` |
-| Relu1 | 激活 | `(N, FN, H_conv, W_conv) = (N, 30, 24, 24)` |
-| Pool1 | 池化<br>(2x2池化窗口 stride=2) | `(N, FN, H_pool, W_pool) = (N, 30, 12, 12)` |
-| Flatten | 展平<br>(在Affine里实现) | `(N, FN*H_pool*W_pool) = (N, 4320)`|
-| Affine1 | 全连接 | `(N, hidden_size) = (N, 100)` |
-| Relu2   | 激活 | `(N, hidden_size) = (N, 100)` |
-| Affine2 | 输出层<br>(输出每个类别的得分) | `(N, output_size) = (N, 10)` |
-| Softmax | 分类概率 | `(N, output_size) = (N, 10)` |
+| Input | 输入 | `(N, C, H, W)`<br>`(N, 1, 28, 28)`|
+| Conv1 | 卷积<br>(30个5x5卷积核)| `(N, FN, H_conv, W_conv)`<br>`(N, 30, 24, 24)` |
+| Relu1 | 激活 | `(N, FN, H_conv, W_conv)`<br>`(N, 30, 24, 24)` |
+| Pool1 | 池化<br>(2x2池化窗口 stride=2) | `(N, FN, H_pool, W_pool)`<br>`(N, 30, 12, 12)` |
+| Flatten | 展平<br>(在Affine里实现) | `(N, FN*H_pool*W_pool)`<br>`(N, 4320)`|
+| Affine1 | 全连接 | `(N, hidden_size)`<br>`(N, 100)` |
+| Relu2   | 激活 | `(N, hidden_size)`<br>`(N, 100)` |
+| Affine2 | 输出层<br>(输出每个类别的得分) | `(N, output_size)`<br>`(N, 10)` |
+| Softmax | 分类概率 | `(N, output_size)`<br>`(N, 10)` |
 
 ### 2. im2col
 倘若老老实实地实现卷积运算，要重复好几层的for语句。这样的实现比较麻烦; 而且，NumPy中存在使用for语句后处理变慢的缺点。本代码在实现卷积层时不使用for语句，而是使用[im2col](./util.py)这个便利的函数进行简单的实现。
@@ -95,7 +95,7 @@ def load_params(self, file_name='params.pkl'):
 ```
 
 ### 6. 反向传播
-> 采用误差反向传播法, 各层的`bachward`都按照数学推导出的公式计算
+> 采用误差反向传播法, 各层的`backward`都按照数学推导出的公式计算
 
 #### Affine层反向传播
 ![alt text](imgs/note_4.png)
@@ -104,16 +104,61 @@ def load_params(self, file_name='params.pkl'):
 ![alt text](imgs/note_3.png)
 
 #### Convolution层反向传播
-> 通过im2col, 用矩阵乘法等效卷积运算, 因此反向传播类似于Affine层的反向传播
+通过`im2col`, 用矩阵乘法等效卷积运算, 因此反向传播类似于Affine层的反向传播
 ![alt text](imgs/note_2.png)
 
 #### Pooling层反向传播
-
+类似ReLu层的方向传播
 ![alt text](imgs/note_5.png)
 
 
-### 与学习有关的技巧使用
+### 7. 与学习有关的技巧
+> **初步构思, 未实现**
+
+#### 权重初始值
+> 应对梯度消失和表现力受限
+
+新建`SimpleConvNet.__init_weight()`这一method
+
+#### BatchNormalization
+> 强制增大激活值的广度
+
+#### 优化器选择
+> 根据不同情况选择最优的optimizer 
+
+`SGD`
+`Momentum SGD`
+`Adagrad`
+`Adam`
+
+#### 权值衰减(正则化)
+> 抑制过拟合
+
+修改`SimpleConvNet.loss()`, 增加权重衰减不部分
+
+
+#### Dropout(正则化)
+> 抑制过拟合
+
+需要扩展`SimpleConvNet`网络结构, 增加Dropout层(先在layers.py中撰写)
 
 ### 训练效果(loss和accuracy)
+> 展现超参数, 优化器, ..等多个不同组合的训练效果
+
+#### 第一组
+```plain text
+optimizer: <optimizer.SGD object at 0x000001F1E6698190>
+batch size: 100
+learning rate: 0.01
+weight initial std: 0.01
+```
+
+```plain text
+================= Final Test Accuracy =====================
+test acc:  0.9648
+Save Model Parameters Successfully: ./saved_models/simple_params.pkl
+```
+
+![alt text](./imgs/note_6.png)
 
 ### 可视化
