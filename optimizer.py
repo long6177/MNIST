@@ -23,7 +23,7 @@ class Momentum:
                 self.v[key] = np.zeros_like(val)
 
         for key in params.keys():
-            self.v[key] = self.momentum*self.v[key] - self.lr*grads
+            self.v[key] = self.momentum * self.v[key] - self.lr * grads[key]   # 修正处
             params[key] += self.v[key]
 
 
