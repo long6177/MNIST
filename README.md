@@ -1,5 +1,23 @@
 # MINIST手写数字识别的CNN实现
 
+### 训练效果(loss和accuracy)
+> 展现超参数, 优化器, ..等多个不同组合的训练效果
+
+#### 第一组
+```plain text
+optimizer: SGD
+batch size: 100
+learning rate: 0.01
+weight initial std: 0.01
+```
+
+```plain text
+====== Final Test Accuracy ======
+test acc:  0.9648
+```
+
+![alt text](./imgs/note_6.png)
+
 ## 一. 仓库说明
 
 ### 1. 目录结构
@@ -13,14 +31,12 @@
 |`train.py`|训练|
 |`saved_models/`|保存的模型训练参数|
 |`optimizer.py`|优化器|
-|`util.py`|一些工具函数|
+|`util.py`|一些工具函数,e.g.`im2col`|
 
 ### 2. 版本要求
-> 使用Conda管理
-
 名称: `py310`
 版本: `3.10.19`(`3.x.x`版本即可)
-需要安装的库: [`environment.yml`](./environment.yml)
+需要安装的库: [`environment.yml`](./environment.yml)  [使用conda管理]
 
 ---
 
@@ -29,7 +45,7 @@
 ### 1. CNN网络结构
 ![alt text](imgs/note_1.png)
 
-将"Convolution-ReLU-Pooling-Affine-ReLU-Affine-softmax"实现为名为**SimpleConvNet的类**
+将"Conv-ReLU-Pool-Affine-ReLU-Affine-softmax"实现为名为**SimpleConvNet的类**
 
 **SimpleConvNet的类的参数如下**
 - input_dim―输入数据的维度：（通道，高，长）
@@ -112,18 +128,18 @@ def load_params(self, file_name='params.pkl'):
 ![alt text](imgs/note_5.png)
 
 
-### 7. 与学习有关的技巧
+### 7. 网络模型的优化
 > **初步构思, 未实现**
 
-#### 权重初始值
+#### (1) 权重初始值
 > 应对梯度消失和表现力受限
 
 新建`SimpleConvNet.__init_weight()`这一method
 
-#### BatchNormalization
+#### (2) BatchNormalization
 > 强制增大激活值的广度
 
-#### 优化器选择
+#### (3) 优化器选择
 > 根据不同情况选择最优的optimizer 
 
 `SGD`
@@ -131,34 +147,18 @@ def load_params(self, file_name='params.pkl'):
 `Adagrad`
 `Adam`
 
-#### 权值衰减(正则化)
+#### (4) 权值衰减(正则化)
 > 抑制过拟合
 
 修改`SimpleConvNet.loss()`, 增加权重衰减不部分
 
 
-#### Dropout(正则化)
+#### (5) Dropout(正则化)
 > 抑制过拟合
 
 需要扩展`SimpleConvNet`网络结构, 增加Dropout层(先在layers.py中撰写)
 
-### 训练效果(loss和accuracy)
-> 展现超参数, 优化器, ..等多个不同组合的训练效果
+#### (6) 更深的网络
 
-#### 第一组
-```plain text
-optimizer: <optimizer.SGD object at 0x000001F1E6698190>
-batch size: 100
-learning rate: 0.01
-weight initial std: 0.01
-```
-
-```plain text
-================= Final Test Accuracy =====================
-test acc:  0.9648
-Save Model Parameters Successfully: ./saved_models/simple_params.pkl
-```
-
-![alt text](./imgs/note_6.png)
 
 ### 可视化
