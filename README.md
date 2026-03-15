@@ -4,18 +4,15 @@
 > 展现超参数, 优化器, ..等多个不同组合的训练效果
 
 #### 第一组
-```plain text
+```text
+============ Train of MNIST-CNN ===============
 optimizer: SGD
 batch size: 100
 learning rate: 0.01
 weight initial std: 0.01
+============ Final Test Accuracy ==============
+test acc:  0.9679
 ```
-
-```plain text
-====== Final Test Accuracy ======
-test acc:  0.9648
-```
-
 ![alt text](./imgs/note_6.png)
 
 ## 一. 仓库说明
