@@ -21,9 +21,11 @@ class SimpleConvNet:
 
     def __init__(self, input_dim=(1, 28, 28),
                  conv_param={'filter_num':30, 'filter_size':5,'pad':0, 'stride':1},
-                 hidden_size=100, output_size=10, weight_init_std=0.01):
+                 hidden_size=100, output_size=10, weight_init_std=0.01,
+                 weight_decay_lambda=0):
         
         self.weight_init_std = weight_init_std
+        self.weight_decay_lambda = weight_decay_lambda
         # 超参数
         filter_num = conv_param['filter_num']
         filter_size = conv_param['filter_size']
@@ -85,8 +87,16 @@ class SimpleConvNet:
         在优化时, 可以加上权值衰减的功能
         """
         y = self.predict(x)
+        loss = self.last_layer.forward(y, t)
+        if self.weight_decay_lambda != 0:
+            weight_decay = 0
+            # 计算所有权重参数的L2范数平方的一半乘以lambda
+            for idx in range(1, 4):  # 假设有W1, W2, W3
+                W = self.params['W' + str(idx)]
+                weight_decay += 0.5 * self.weight_decay_lambda * np.sum(W**2)
 
-        return self.last_layer.forward(y, t)
+            loss += weight_decay
+        return loss
 
     def accuracy(self, x, t, batch_size=100):
         """
@@ -126,6 +136,11 @@ class SimpleConvNet:
         grads['W1'], grads['b1'] = self.layers['Conv1'].dW, self.layers['Conv1'].db
         grads['W2'], grads['b2'] = self.layers['Affine1'].dW, self.layers['Affine1'].db
         grads['W3'], grads['b3'] = self.layers['Affine2'].dW, self.layers['Affine2'].db
+
+        # 添加权值衰减的梯度
+        if self.weight_decay_lambda != 0:
+            for idx in range(1, 4):
+                grads[f'W{idx}'] += self.weight_decay_lambda * self.params[f'W{idx}']
 
         return grads
 
