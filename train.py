@@ -20,6 +20,7 @@ class Trainer:
         self.evaluate_sample_size = evaluate_sample_size
         self.verbose = verbose
         self.lr = optimizer_param['lr']
+        self.optimizer_param = optimizer_param
 
         # optimizer
         optimizer_class_dict = {'sgd':SGD, 'momentum':Momentum,
@@ -77,6 +78,8 @@ class Trainer:
             print("batch size:", self.batch_size)
             print("learning rate:", self.lr)
             print("weight initial std:", self.network.weight_init_std)
+            print("weight decay lambda:", self.network.weight_decay_lambda)
+            print("optimizer_param: ",self.optimizer_param)
 
         for i in range(self.max_iter):
             self.train_step()
@@ -100,14 +103,16 @@ if __name__ == "__main__":
     # x_test, t_test = x_test[:1000], t_test[:1000]
 
     epochs = 20
-    lr = 0.01
+    lr = 0.001
     batch_size = 100
-    optimizer = 'adam'
-    optimizer_param = {'lr':lr}
+    optimizer = 'Adam' # 'momentum'
+    # optimizer_param = {'lr':lr, 'momentum':0.9}
+    optimizer_param = {'lr':lr, 'beta1':0.9}
 
     model = SimpleConvNet(input_dim=(1,28,28),
                           conv_param={'filter_num':30, 'filter_size':5, 'pad':0, 'stride':1},
-                          hidden_size=100, output_size=10, weight_init_std=0.01)
+                          hidden_size=100, output_size=10, weight_init_std=0.01,
+                          weight_decay_lambda=0.0001)
     
     trainer = Trainer(model, x_train, t_train, x_test, t_test,
                       epochs=epochs, mini_batch_size=batch_size,
@@ -123,7 +128,7 @@ if __name__ == "__main__":
     # 绘制曲线
 
     # 设置中文字体（可选）
-    plt.rcParams['font.sans-serif'] = ['SimHei']  # 用来正常显示中文标签
+    # plt.rcParams['font.sans-serif'] = ['SimHei']  # 用来正常显示中文标签
     plt.rcParams['axes.unicode_minus'] = False    # 用来正常显示负号
 
     epochs = len(trainer.train_acc_list)
@@ -134,31 +139,32 @@ if __name__ == "__main__":
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 10))
 
     # 第一个子图：损失曲线
-    ax1.plot(trainer.train_loss_list, label='训练损失', color='blue', alpha=0.6)
+    ax1.plot(trainer.train_loss_list, label='train loss', color='blue', alpha=0.6)
     # 计算滑动平均（窗口大小为 iters_per_epoch）
     if len(trainer.train_loss_list) > iters_per_epoch:
         smoothed_loss = np.convolve(trainer.train_loss_list, 
                                     np.ones(iters_per_epoch)/iters_per_epoch, 
                                     mode='valid')
         ax1.plot(range(iters_per_epoch-1, total_iters), smoothed_loss, 
-                label='损失滑动平均 (窗口={})'.format(iters_per_epoch), 
+                label='average train loss (window={})'.format(iters_per_epoch), 
                 color='red', linewidth=2)
-    ax1.set_xlabel('迭代次数')
-    ax1.set_ylabel('损失')
-    ax1.set_title('训练损失曲线')
+    ax1.set_xlabel('Iteration')
+    ax1.set_ylabel('Loss')
+    ax1.set_title('Training Loss')
     ax1.legend()
     ax1.grid(True)
 
     # 第二个子图：准确率曲线
     x_epoch = np.arange(1, epochs+1)
-    ax2.plot(x_epoch, trainer.train_acc_list, marker='o', label='训练准确率', markevery=1)
-    ax2.plot(x_epoch, trainer.test_acc_list, marker='s', label='测试准确率', markevery=1)
+    ax2.plot(x_epoch, trainer.train_acc_list, marker='o', label='train acc', markevery=1)
+    ax2.plot(x_epoch, trainer.test_acc_list, marker='s', label='test acc', markevery=1)
     ax2.set_xlabel('Epoch')
-    ax2.set_ylabel('准确率')
-    ax2.set_title('训练与测试准确率')
+    ax2.set_ylabel('Accuracy')
+    ax2.set_title('Train vs Test Accuracy')
     ax2.set_ylim(0, 1.0)
     ax2.legend(loc='lower right')
     ax2.grid(True)
 
     plt.tight_layout()
+    plt.savefig("./imgs/result.png")
     plt.show()
