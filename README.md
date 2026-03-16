@@ -1,7 +1,8 @@
 # MINIST手写数字识别的CNN实现
+基于《深度学习入门：基于 Python 的理论与实现》第七章的关于MNIST的简单CNN实现源码, 整理出目录结构和适当添加修改部分内容
 
 ### 训练效果(loss和accuracy)
-> 展现超参数, 优化器, ..等多个不同组合的训练效果
+尝试用不同的配置(学习率,optimizer, ...)等不同组合的训练效果
 
 #### 第一组
 ```text
@@ -10,10 +11,42 @@ optimizer: SGD
 batch size: 100
 learning rate: 0.01
 weight initial std: 0.01
+weight decay lambda: 0
+optimizer_param:  {'lr': 0.01}
 ============ Final Test Accuracy ==============
 test acc:  0.9679
 ```
 ![alt text](./imgs/note_6.png)
+
+#### 第二组
+```text
+============ Train of MNIST-CNN ===============
+optimizer: Adam
+batch size: 100
+learning rate: 0.001
+weight initial std: 0.01
+weight decay lambda: 0
+optimizer_param:  {'lr': 0.001, 'beta1': 0.9, 'beta2':0.999}
+============ Final Test Accuracy ==============
+test acc 98.94
+```
+![alt text](./imgs/note_7.png)
+
+#### 第三组
+```text
+============ Train of MNIST-CNN ===============
+optimizer: Adam
+batch size: 100
+learning rate: 0.001
+weight initial std: 0.01
+weight decay lambda: 0.0001
+optimizer_param:  {'lr': 0.001, 'beta1': 0.9, 'beta2':0.999}
+============ Final Test Accuracy ==============
+test acc:  98.89
+```
+![alt text](./imgs/note_8.png)
+
+#### 第四组
 
 ## 一. 仓库说明
 
@@ -21,7 +54,7 @@ test acc:  0.9679
 |文件(夹)|说明|
 |:----:|----|
 |`mnist.py`|加载MNIST数据集|
-|`dataset/`|下载的MNIST数据|
+|`dataset/`|下载好的MNIST数据|
 |`model.py`|定义模型`SimpleConvNet`|
 |`layers.py`|各个网络层|
 |`functions.py`|激活函数, Loss|
@@ -31,8 +64,7 @@ test acc:  0.9679
 |`util.py`|一些工具函数,e.g.`im2col`|
 
 ### 2. 版本要求
-名称: `py310`
-版本: `3.10.19`(`3.x.x`版本即可)
+版本: `3.10.19`(`3.x.x`版本)
 需要安装的库: [`environment.yml`](./environment.yml)  [使用conda管理]
 
 ---
@@ -158,4 +190,4 @@ def load_params(self, file_name='params.pkl'):
 #### (6) 更深的网络
 
 
-### 可视化
+### 8. 可视化
